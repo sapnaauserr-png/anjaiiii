@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANIME STATION | @Riffxdev</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --deep-violet: #311B92;
+            --main-violet: #7B1FA2;
+            --accent-violet: #EA80FC;
+            --bg-black: #000000;
+            --card-black: #0F0F0F;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-black);
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-black); }
+        ::-webkit-scrollbar-thumb { background: var(--main-violet); border-radius: 10px; }
+
+        /* Animations */
+        .hover-scale { transition: transform 0.3s ease; }
+        .hover-scale:hover { transform: scale(1.03); }
+
+        .violet-gradient {
+            background: linear-gradient(135deg, var(--deep-violet) 0%, var(--main-violet) 100%);
+        }
+
+        .glass-panel {
+            background: rgba(15, 15, 15, 0.9);
+            backdrop-filter: blur(15px);
+            border-left: 1px solid rgba(123, 31, 162, 0.3);
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #0f0f0f 25%, #1a1a1a 50%, #0f0f0f 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <header class="max-w-7xl mx-auto mb-8 p-6 rounded-3xl border border-purple-900/40 violet-gradient shadow-[0_0_30px_rgba(49,27,146,0.5)] flex justify-between items-center">
+        <div>
+            <h1 class="orbitron text-2xl md:text-3xl font-bold tracking-tighter">ANIME STATION</h1>
+            <p class="text-xs text-purple-200 opacity-80 uppercase tracking-widest mt-1">Dev: @Riffxdev</p>
+        </div>
+        <div class="hidden md:flex flex-col items-end">
+            <span class="orbitron text-[10px] bg-black/40 px-3 py-1 rounded-full border border-white/10">V2.0 STABLE</span>
+            <span class="text-[10px] text-purple-200 mt-1 italic">Anti-CORS Proxy Active</span>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto mb-10 flex flex-col md:flex-row gap-4">
+        <div class="relative flex-1">
+            <input id="searchInput" type="text" placeholder="Cari anime (Contoh: Solo Leveling)..." 
+                class="w-full bg-zinc-900 border border-purple-800/30 p-4 rounded-2xl focus:outline-none focus:border-purple-500 transition-all text-sm pl-12 shadow-inner">
+            <svg class="w-5 h-5 absolute left-4 top-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+        <button onclick="searchAnime()" class="violet-gradient px-10 py-4 rounded-2xl font-bold orbitron text-xs hover:brightness-125 transition-all active:scale-95 shadow-lg">
+            SEARCH
+        </button>
+    </div>
+
+    <main id="animeGrid" class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
+        <div class="shimmer h-72 rounded-2xl"></div>
+        <div class="shimmer h-72 rounded-2xl"></div>
+        <div class="shimmer h-72 rounded-2xl"></div>
+        <div class="shimmer h-72 rounded-2xl"></div>
+        <div class="shimmer h-72 rounded-2xl"></div>
+    </main>
+
+    <div id="playerModal" class="fixed inset-0 bg-black z-50 hidden flex flex-col md:flex-row animate-in fade-in duration-300">
+        <button onclick="closePlayer()" class="absolute top-6 right-6 z-[70] bg-red-600 hover:bg-red-700 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold shadow-2xl transition-transform hover:rotate-90">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        
+        <div class="flex-[3] bg-black flex flex-col items-center justify-center relative">
+            <div class="w-full aspect-video shadow-[0_0_50px_rgba(123,31,162,0.3)]">
+                <iframe id="videoPlayer" src="" class="w-full h-full" frameborder="0" allowfullscreen></iframe>
+            </div>
+            <div class="p-8 w-full border-t border-purple-900/20">
+                <h2 id="nowPlayingTitle" class="orbitron text-purple-400 text-xl md:text-2xl font-bold uppercase tracking-wider"></h2>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-ping"></span>
+                    <p id="nowPlayingEpisode" class="text-zinc-400 text-sm font-medium"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 glass-panel p-8 overflow-y-auto border-t md:border-t-0 md:border-l border-purple-500/20">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-1 h-6 bg-purple-500"></div>
+                <h3 class="orbitron text-sm font-bold tracking-widest text-white">EPISODE LIST</h3>
+            </div>
+            <div id="episodeList" class="grid grid-cols-4 md:grid-cols-2 gap-3">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const JIKAN_API = "https://api.jikan.moe/v4";
+        const PROXY = "https://corsproxy.io/?"; 
+        const CONSUMET_URL = "https://api.consumet.org/anime/gogoanime";
+
+        // Helper: Clean Title for Streaming Search
+        function slugify(text) {
+            return text.toString().toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\w\-]+/g, '')
+                .replace(/\-\-+/g, '-')
+                .replace(/^-+/, '')
+                .replace(/-+$/, '');
+        }
+
+        // Fetch Top Anime
+        async function fetchInitial() {
+            try {
+                const res = await fetch(`${JIKAN_API}/top/anime?limit=15&filter=airing`);
+                const json = await res.json();
+                renderGrid(json.data);
+            } catch (e) {
+                console.error("API Error");
+            }
+        }
+
+        // Search Function
+        async function searchAnime() {
+            const q = document.getElementById('searchInput').value;
+            if(!q) return;
+            
+            const grid = document.getElementById('animeGrid');
+            grid.innerHTML = `<div class="col-span-full text-center orbitron py-20 animate-pulse text-purple-500">Searching "${q}"...</div>`;
+
+            try {
+                const res = await fetch(`${JIKAN_API}/anime?q=${q}&limit=15`);
+                const json = await res.json();
+                renderGrid(json.data);
+            } catch (e) {
+                grid.innerHTML = `<div class="col-span-full text-center text-red-500">Failed to fetch data.</div>`;
+            }
+        }
+
+        // Render Cards to UI
+        function renderGrid(list) {
+            const grid = document.getElementById('animeGrid');
+            if(!list || list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-20 text-zinc-500">No results found.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(a => `
+                <div class="group bg-zinc-900 rounded-2xl overflow-hidden border border-purple-900/20 hover:border-purple-500 transition-all duration-500 cursor-pointer relative hover-scale shadow-lg" 
+                     onclick="loadAnimeDetails('${a.title}')">
+                    <div class="aspect-[3/4] relative">
+                        <img src="${a.images.jpg.large_image_url}" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                        <div class="absolute top-3 right-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10 flex items-center gap-1">
+                            <span class="text-yellow-400 text-[10px]">★</span>
+                            <span class="text-[10px] font-bold">${a.score || 'N/A'}</span>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 p-4 w-full">
+                        <h3 class="text-xs font-bold truncate mb-1 group-hover:text-purple-400 transition-colors uppercase tracking-tight">${a.title}</h3>
+                        <div class="flex justify-between items-center">
+                            <p class="text-[10px] text-zinc-500 font-semibold uppercase">${a.type} • ${a.year || '?'}</p>
+                            <span class="text-[9px] bg-purple-900/40 text-purple-300 px-2 py-0.5 rounded border border-purple-500/30">WATCH</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Stream Logic
+        async function loadAnimeDetails(title) {
+            const modal = document.getElementById('playerModal');
+            const epContainer = document.getElementById('episodeList');
+            const titleDisplay = document.getElementById('nowPlayingTitle');
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent scroll
+            epContainer.innerHTML = `<div class="col-span-full py-10 text-center"><div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-purple-500"></div><p class="text-[10px] mt-2 text-zinc-500">BYPASSING CORS...</p></div>`;
+            titleDisplay.innerText = title;
+
+            const cleanQuery = slugify(title);
+
+            try {
+                // Step 1: Search via Proxy
+                const searchRes = await fetch(`${PROXY}${encodeURIComponent(CONSUMET_URL + '/' + cleanQuery)}`);
+                const searchData = await searchRes.json();
+                
+                if(searchData.results && searchData.results.length > 0) {
+                    const animeId = searchData.results[0].id;
+                    
+                    // Step 2: Get Info & Episodes
+                    const infoRes = await fetch(`${PROXY}${encodeURIComponent(CONSUMET_URL + '/info/' + animeId)}`);
+                    const infoData = await infoRes.json();
+                    
+                    renderEpisodes(infoData.episodes, title);
+                    
+                    // Auto Play Ep 1
+                    if(infoData.episodes.length > 0) {
+                        playEpisode(infoData.episodes[0].id, infoData.episodes[0].number, title);
+                    }
+                } else {
+                    epContainer.innerHTML = "<p class='text-[10px] text-red-400 text-center col-span-full uppercase'>Link tidak ditemukan untuk judul ini.</p>";
+                }
+            } catch (e) {
+                epContainer.innerHTML = "<p class='text-[10px] text-red-400 text-center col-span-full'>Koneksi ke server streaming gagal.</p>";
+            }
+        }
+
+        function renderEpisodes(eps, animeTitle) {
+            const container = document.getElementById('episodeList');
+            container.innerHTML = eps.map(e => `
+                <button onclick="playEpisode('${e.id}', '${e.number}', '${animeTitle}')" 
+                        class="bg-zinc-800/50 hover:bg-purple-600 border border-purple-500/20 p-3 rounded-xl text-[11px] font-bold transition-all active:scale-90 hover:shadow-[0_0_15px_rgba(123,31,162,0.4)]">
+                    ${e.number}
+                </button>
+            `).join('');
+        }
+
+        function playEpisode(epId, epNum, title) {
+            const player = document.getElementById('videoPlayer');
+            const epDisplay = document.getElementById('nowPlayingEpisode');
+            
+            // GogoAnime direct embed
+            player.src = `https://www.gogoanime.bid/embed-light.html?id=${epId}`;
+            epDisplay.innerText = "CURRENTLY WATCHING: EPISODE " + epNum;
+        }
+
+        function closePlayer() {
+            document.getElementById('playerModal').classList.add('hidden');
+            document.getElementById('videoPlayer').src = "";
+            document.body.style.overflow = 'auto';
+        }
+
+        // Init App
+        window.onload = fetchInitial;
+    </script>
+</body>
+</html>
